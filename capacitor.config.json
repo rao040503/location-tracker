@@ -1,0 +1,64 @@
+{
+  "appId": "com.location.tracker",
+  "appName": "位置追踪",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#1976d2",
+      "showSpinner": true,
+      "spinnerColor": "#ffffff",
+      "splashFullScreen": true,
+      "splashImmersive": true
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1976d2",
+      "overlaysWebView": false
+    },
+    "Geolocation": {
+      "permissions": {
+        "android": {
+          "coarseLocation": true,
+          "fineLocation": true,
+          "backgroundLocation": true
+        }
+      }
+    },
+    "BackgroundGeolocation": {
+      "DesiredAccuracy": 10,
+      "DistanceFilter": 10,
+      "StopAfterTerminate": false,
+      "StopOnStillActivity": false,
+      "StartForeground": true,
+      "StartOnBoot": true,
+      "ForegroundService": true,
+      "NotificationTitle": "位置追踪中",
+      "NotificationText": "正在后台追踪您的位置",
+      "NotificationIconColor": "#1976d2",
+      "SmallNotificationIcon": "ic_notification",
+      "LargeNotificationIcon": "ic_notification_large",
+      "PersistLocationMode": 1,
+      "AllowBackgroundLocationUpdates": true,
+      "Android": {
+        "interval": 5000,
+        "fastestInterval": 2000,
+        "priority": 100,
+        "maxWaitTime": 10000,
+        "acceptableAccuracy": 50,
+        "locationUpdateTimeout": 120000
+      }
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_notification",
+      "iconColor": "#1976d2"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

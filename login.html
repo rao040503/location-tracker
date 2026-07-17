@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>位置追踪 - 登录</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.container { background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: 100%; max-width: 400px; overflow: hidden; }
+.header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 20px; text-align: center; color: white; }
+.header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+.header p { font-size: 0.9rem; opacity: 0.9; }
+.logo { font-size: 3rem; margin-bottom: 10px; }
+.form-container { padding: 30px 25px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; color: #333; font-size: 0.9rem; font-weight: 500; }
+.form-group input { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem; transition: border-color 0.3s; outline: none; }
+.form-group input:focus { border-color: #667eea; }
+.btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+.btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102,126,234,0.4); }
+.btn-secondary { background: #f5f5f5; color: #666; margin-top: 10px; }
+.btn-secondary:hover { background: #e0e0e0; }
+.switch-link { text-align: center; margin-top: 20px; color: #666; font-size: 0.9rem; }
+.switch-link a { color: #667eea; text-decoration: none; font-weight: 500; }
+.error-message { background: #ffebee; color: #c62828; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; display: none; }
+.error-message.show { display: block; }
+.loading { display: none; }
+.loading.show { display: block; }
+.success-message { background: #e8f5e9; color: #2e7d32; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; display: none; }
+.success-message.show { display: block; }
+.server-config { margin-top: 15px; text-align: center; }
+.server-config button { background: none; border: none; color: #667eea; cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div class="logo">📍</div>
+<h1>位置追踪</h1>
+<p>实时查看好友位置</p>
+</div>
+<div class="form-container">
+<div class="error-message" id="error-msg"></div>
+<div class="success-message" id="success-msg"></div>
+
+<div id="login-form">
+<div class="form-group">
+<label>用户名</label>
+<input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username">
+</div>
+<div class="form-group">
+<label>密码</label>
+<input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password">
+</div>
+<button class="btn btn-primary" id="btn-login">登 录</button>
+<button class="btn btn-secondary" id="btn-go-register">注册新账号</button>
+</div>
+
+<div id="register-form" class="hidden">
+<div class="form-group">
+<label>用户名 (3-20字符)</label>
+<input type="text" id="register-username" placeholder="请输入用户名" autocomplete="username">
+</div>
+<div class="form-group">
+<label>昵称</label>
+<input type="text" id="register-nickname" placeholder="给自己起个昵称">
+</div>
+<div class="form-group">
+<label>密码 (至少6位)</label>
+<input type="password" id="register-password" placeholder="请输入密码" autocomplete="new-password">
+</div>
+<div class="form-group">
+<label>确认密码</label>
+<input type="password" id="register-confirm" placeholder="再次输入密码" autocomplete="new-password">
+</div>
+<button class="btn btn-primary" id="btn-register">注 册</button>
+<button class="btn btn-secondary" id="btn-go-login">返回登录</button>
+</div>
+
+<div class="server-config">
+<button id="btn-show-config">⚙️ 修改服务器地址</button>
+<div id="server-config-panel" class="hidden" style="margin-top:10px;">
+<div class="form-group" style="margin-bottom:10px;">
+<input type="text" id="server-url-input" placeholder="服务器地址 (如: https://your-server.com)">
+</div>
+<button class="btn btn-secondary" id="btn-save-server" style="padding:10px;">保存服务器地址</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const API_BASE = getApiBase();
+
+function getApiBase() {
+    const saved = localStorage.getItem('server_url');
+    if (saved) return saved;
+    return window.location.origin;
+}
+
+function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.classList.add('show');
+    document.getElementById('success-msg').classList.remove('show');
+}
+
+function showSuccess(msg) {
+    const el = document.getElementById('success-msg');
+    el.textContent = msg;
+    el.classList.add('show');
+    document.getElementById('error-msg').classList.remove('show');
+}
+
+function clearMessages() {
+    document.getElementById('error-msg').classList.remove('show');
+    document.getElementById('success-msg').classList.remove('show');
+}
+
+document.getElementById('btn-go-register').onclick = () => {
+    clearMessages();
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('register-form').classList.remove('hidden');
+};
+
+document.getElementById('btn-go-login').onclick = () => {
+    clearMessages();
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('login-form').classList.remove('hidden');
+};
+
+document.getElementById('btn-login').onclick = async () => {
+    clearMessages();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    
+    if (!username || !password) {
+        showError('请输入用户名和密码');
+        return;
+    }
+    
+    const btn = document.getElementById('btn-login');
+    btn.disabled = true;
+    btn.textContent = '登录中...';
+    
+    try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('server_url', API_BASE);
+            showSuccess('登录成功！正在跳转...');
+            setTimeout(() => {
+                window.location.href = `${API_BASE}/app`;
+            }, 500);
+        } else {
+            showError(data.error || '登录失败');
+        }
+    } catch (err) {
+        showError('无法连接到服务器，请检查服务器地址');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '登 录';
+    }
+};
+
+document.getElementById('btn-register').onclick = async () => {
+    clearMessages();
+    const username = document.getElementById('register-username').value.trim();
+    const nickname = document.getElementById('register-nickname').value.trim();
+    const password = document.getElementById('register-password').value;
+    const confirm = document.getElementById('register-confirm').value;
+    
+    if (!username || !password) {
+        showError('请填写完整信息');
+        return;
+    }
+    
+    if (password !== confirm) {
+        showError('两次密码输入不一致');
+        return;
+    }
+    
+    const btn = document.getElementById('btn-register');
+    btn.disabled = true;
+    btn.textContent = '注册中...';
+    
+    try {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, nickname })
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('server_url', API_BASE);
+            showSuccess('注册成功！正在跳转...');
+            setTimeout(() => {
+                window.location.href = `${API_BASE}/app`;
+            }, 500);
+        } else {
+            showError(data.error || '注册失败');
+        }
+    } catch (err) {
+        showError('无法连接到服务器');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '注 册';
+    }
+};
+
+document.getElementById('btn-show-config').onclick = () => {
+    const panel = document.getElementById('server-config-panel');
+    panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) {
+        document.getElementById('server-url-input').value = localStorage.getItem('server_url') || window.location.origin;
+    }
+};
+
+document.getElementById('btn-save-server').onclick = () => {
+    const url = document.getElementById('server-url-input').value.trim();
+    if (!url) {
+        showError('请输入服务器地址');
+        return;
+    }
+    localStorage.setItem('server_url', url);
+    window.location.reload();
+};
+
+document.getElementById('login-password').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-login').click();
+});
+
+document.getElementById('register-confirm').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-register').click();
+});
+
+const savedToken = localStorage.getItem('token');
+if (savedToken) {
+    fetch(`${API_BASE}/api/auth/me`, {
+        headers: { 'Authorization': `Bearer ${savedToken}` }
+    }).then(res => {
+        if (res.ok) {
+            window.location.href = `${API_BASE}/app`;
+        }
+    }).catch(() => {});
+}
+</script>
+</body>
+</html>

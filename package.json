@@ -1,0 +1,21 @@
+{
+  "name": "location-tracker",
+  "version": "2.0.0",
+  "description": "实时位置追踪 - 好友版 (支持跨网络)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "install-server": "cd server && npm install",
+    "build-apk": "cd server && npm install && echo 请运行 build-apk.bat 构建APK"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "cors": "^2.8.5",
+    "uuid": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
